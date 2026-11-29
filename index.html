@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rot Bargain Bin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, cheerful discount-store flyer; fast to shop
+   IDEA: a bargain-bin sale flyer with hanging price tags
+   PICTURE: a fan of swinging price tags in rarity colours, one giant "deal" tag
+   COLOUR and TYPE: sale yellow dominant, ink black support, hot magenta accent; Bungee + Rubik
+   LAYOUT: flyer header, tag picture, filter row, product grid, sticky cart, checkout, how-it-works, FAQ, footer */
+:root{color-scheme:light dark;
+--bg:light-dark(#fffdf3,#121010);--ink:light-dark(#141210,#f6f1e4);--sale:#ffd60a;--saleInk:#141210;
+--hot:light-dark(#e0156b,#ff4d93);--card:light-dark(#ffffff,#1d1a18);--line:light-dark(#e7e0c8,#38322c);--mute:light-dark(#5e574a,#b8ae9c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bungee,Rubik,sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,4vw,40px)}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+nav{position:sticky;top:0;z-index:20;background:var(--ink);color:var(--bg)}
+nav .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px max(5vw,16px)}
+.logo{font-family:Bungee,sans-serif;font-size:20px;text-decoration:none;color:var(--sale)}
+nav .links{display:flex;gap:16px;flex-wrap:wrap;margin-left:auto}
+nav .links a{text-decoration:none;font-weight:500}
+.cartbtn{background:var(--sale);color:var(--saleInk);border:0;border-radius:999px;padding:10px 18px;font-weight:800;min-height:44px}
+.hero{background:var(--sale);color:var(--saleInk)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
+.hero h1{font-size:clamp(40px,6.4vw,76px)}
+.hero p{font-size:17px;max-width:46ch;margin:16px 0 24px}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;background:var(--saleInk);color:#ffd60a;text-decoration:none;font-weight:800}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.tag{transform-box:fill-box;transform-origin:50% 0;animation:sway 3.2s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){.tag{animation:none}}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.chip{border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.tools input,.tools select{min-height:44px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:0 12px}
+.tools input{flex:1 1 240px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.item{background:var(--card);border:2px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.swatch{height:120px;display:grid;place-items:center;position:relative}
+.swatch img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:8px;background:rgba(255,255,255,.12)}
+.swatch{height:160px}
+.featimg{width:100%;max-width:280px;aspect-ratio:1;object-fit:contain;border-radius:16px;background:rgba(255,255,255,.12)}
+.swatch b{font-family:Bungee,sans-serif;font-size:44px;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.rar{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.body h3{font-family:Rubik,sans-serif;font-weight:800;font-size:17px;line-height:1.25}
+.meta{font-size:14px;color:var(--mute)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:8px}
+.price{font-family:Bungee,sans-serif;font-size:24px;white-space:nowrap}
+.was{font-size:14px;color:var(--mute);text-decoration:line-through;white-space:nowrap}
+.add{background:var(--hot);color:#fff;border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:800}
+.add:disabled{background:var(--line);color:var(--mute);cursor:default}
+.empty{padding:40px;text-align:center;border:2px dashed var(--line);border-radius:16px;color:var(--mute)}
+.sample{font-size:13px;color:var(--mute);margin-top:14px}
+.drawer{position:fixed;inset:0 0 0 auto;width:min(420px,100%);background:var(--card);border-left:2px solid var(--line);z-index:40;transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:2px solid var(--line)}
+.lines{flex:1;overflow:auto;padding:12px 20px}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button,.x{width:36px;height:36px;border-radius:8px;border:2px solid var(--line);background:transparent;color:var(--ink)}
+.drawer footer{padding:16px 20px;border-top:2px solid var(--line)}
+.total{display:flex;justify-content:space-between;font-weight:800;font-size:18px;margin-bottom:12px}
+.big{width:100%;min-height:48px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:800}
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:30;display:none}.shade.open{display:block}
+.checkout{background:var(--ink);color:var(--bg)}
+.checkout .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+form{display:grid;gap:14px;max-width:520px}
+label{font-weight:500;display:grid;gap:6px}
+form input,form select,form textarea{min-height:46px;border-radius:10px;border:2px solid #555;background:#fff;color:#141210;padding:8px 12px}
+.pay{background:var(--sale);color:var(--saleInk);border:0;border-radius:12px;min-height:50px;font-weight:800}
+.note{font-size:14px;opacity:.85}
+.receipt{background:#fffdf3;color:#141210;border-radius:14px;padding:20px;display:none}
+.receipt.show{display:block}
+.receipt pre{white-space:pre-wrap;font:14px/1.5 Rubik,sans-serif;background:#f3ecd2;padding:12px;border-radius:10px}
+.paylinks{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.paylinks a,.copy{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:#141210;color:#ffd60a;text-decoration:none;font-weight:700;border:0}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:20px}
+.step{border-top:6px solid var(--sale);padding-top:12px}
+.step h3{font-family:Rubik,sans-serif;font-weight:800;font-size:18px}
+details{border-bottom:2px solid var(--line);padding:14px 0}
+summary{font-weight:700;cursor:pointer;min-height:28px}
+footer.site{background:var(--ink);color:var(--bg);font-size:14px}
+footer.site .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+.feat{background:var(--hot);color:#fff}
+.feat .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center}
+.feat h2{font-size:clamp(32px,5vw,52px)}
+.feat .inc{font-family:Bungee,sans-serif;font-size:clamp(36px,6vw,64px);color:#ffd60a;line-height:1;margin:14px 0 6px}
+.feat .pbig{font-family:Bungee,sans-serif;font-size:44px;white-space:nowrap}
+.feat .ftag{background:#141210;border-radius:20px;padding:24px;display:grid;gap:12px;justify-items:start}
+.feat .add{background:#ffd60a;color:#141210;font-size:17px;padding:0 26px;min-height:50px}
+.feat .add:disabled{background:#555;color:#ccc}
+.eyebrow{display:inline-block;background:#141210;color:#ffd60a;border-radius:999px;padding:4px 14px;font-weight:800;font-size:14px;margin-bottom:12px}
+.accs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin-top:20px}
+.acc{background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:20px;display:grid;gap:10px;align-content:start}
+.acc h3{font-family:Rubik,sans-serif;font-weight:800;font-size:20px}
+.acc ul{margin:0;padding-left:20px}
+.acc .ask{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;background:#5865f2;color:#fff;font-weight:800;text-decoration:none;padding:0 16px}
+@media(max-width:760px){.feat .wrap{grid-template-columns:minmax(0,1fr)}}
+.chatfab{position:fixed;right:16px;bottom:16px;z-index:25;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 20px;border-radius:999px;background:#5865f2;color:#fff;font-weight:800;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.chatbig{display:flex;justify-content:center;align-items:center;min-height:54px;border-radius:12px;background:#5865f2;color:#fff;font-weight:800;text-decoration:none;font-size:17px;margin:14px 0}
+@media(max-width:760px){.hero .wrap,.checkout .wrap{grid-template-columns:minmax(0,1fr)}.fig{min-height:260px}nav .links{display:none}}
+
+/* background: drifting price tags */
+body{background-color:var(--bg);background-image:var(--pat);background-size:220px 220px;animation:drift 60s linear infinite}
+:root{--pat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22220%22%20height%3D%22220%22%20viewBox%3D%220%200%20220%20220%22%3E%3Cg%20opacity%3D%220.22%22%3E%0A%3Cg%20transform%3D%22rotate%28-18%2050%2055%29%22%3E%3Cpath%20d%3D%22M30%2040%20L50%2025%20L70%2040%20V85%20H30%20Z%22%20fill%3D%22%23ffd60a%22%20stroke%3D%22%23141210%22%20stroke-width%3D%223%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2238%22%20r%3D%224%22%20fill%3D%22%23141210%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22rotate%2822%20165%20150%29%22%3E%3Cpath%20d%3D%22M148%20130%20L165%20118%20L182%20130%20V170%20H148%20Z%22%20fill%3D%22%23e0156b%22%20stroke%3D%22%23141210%22%20stroke-width%3D%223%22/%3E%3Ccircle%20cx%3D%22165%22%20cy%3D%22128%22%20r%3D%223.5%22%20fill%3D%22%23141210%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22rotate%2810%20170%2045%29%22%3E%3Cpath%20d%3D%22M158%2032%20L170%2024%20L182%2032%20V62%20H158%20Z%22%20fill%3D%22%232f80ed%22%20stroke%3D%22%23141210%22%20stroke-width%3D%222.5%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22rotate%28-8%2055%20170%29%22%3E%3Cpath%20d%3D%22M43%20158%20L55%20150%20L67%20158%20V188%20H43%20Z%22%20fill%3D%22%2316a37a%22%20stroke%3D%22%23141210%22%20stroke-width%3D%222.5%22/%3E%3C/g%3E%0A%3Cpath%20d%3D%22M110%2095%20l4%2010%2010%204%20-10%204%20-4%2010%20-4%20-10%20-10%20-4%2010%20-4z%22%20fill%3D%22%239b51e0%22/%3E%0A%3Cpath%20d%3D%22M200%2095%20l3%207%207%203%20-7%203%20-3%207%20-3%20-7%20-7%20-3%207%20-3z%22%20fill%3D%22%23f2a20c%22/%3E%0A%3Cpath%20d%3D%22M15%20120%20l3%207%207%203%20-7%203%20-3%207%20-3%20-7%20-7%20-3%207%20-3z%22%20fill%3D%22%23e0156b%22/%3E%0A%3Ccircle%20cx%3D%22110%22%20cy%3D%22200%22%20r%3D%226%22%20fill%3D%22%23ffd60a%22%20stroke%3D%22%23141210%22%20stroke-width%3D%222%22/%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%2220%22%20r%3D%224%22%20fill%3D%22%23eb3b5a%22/%3E%0A%3C/g%3E%3C/svg%3E")}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--pat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22220%22%20height%3D%22220%22%20viewBox%3D%220%200%20220%20220%22%3E%3Cg%20opacity%3D%220.16%22%3E%0A%3Cg%20transform%3D%22rotate%28-18%2050%2055%29%22%3E%3Cpath%20d%3D%22M30%2040%20L50%2025%20L70%2040%20V85%20H30%20Z%22%20fill%3D%22%23ffd60a%22%20stroke%3D%22%23141210%22%20stroke-width%3D%223%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2238%22%20r%3D%224%22%20fill%3D%22%23141210%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22rotate%2822%20165%20150%29%22%3E%3Cpath%20d%3D%22M148%20130%20L165%20118%20L182%20130%20V170%20H148%20Z%22%20fill%3D%22%23e0156b%22%20stroke%3D%22%23141210%22%20stroke-width%3D%223%22/%3E%3Ccircle%20cx%3D%22165%22%20cy%3D%22128%22%20r%3D%223.5%22%20fill%3D%22%23141210%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22rotate%2810%20170%2045%29%22%3E%3Cpath%20d%3D%22M158%2032%20L170%2024%20L182%2032%20V62%20H158%20Z%22%20fill%3D%22%232f80ed%22%20stroke%3D%22%23141210%22%20stroke-width%3D%222.5%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22rotate%28-8%2055%20170%29%22%3E%3Cpath%20d%3D%22M43%20158%20L55%20150%20L67%20158%20V188%20H43%20Z%22%20fill%3D%22%2316a37a%22%20stroke%3D%22%23141210%22%20stroke-width%3D%222.5%22/%3E%3C/g%3E%0A%3Cpath%20d%3D%22M110%2095%20l4%2010%2010%204%20-10%204%20-4%2010%20-4%20-10%20-10%20-4%2010%20-4z%22%20fill%3D%22%239b51e0%22/%3E%0A%3Cpath%20d%3D%22M200%2095%20l3%207%207%203%20-7%203%20-3%207%20-3%20-7%20-7%20-3%207%20-3z%22%20fill%3D%22%23f2a20c%22/%3E%0A%3Cpath%20d%3D%22M15%20120%20l3%207%207%203%20-7%203%20-3%207%20-3%20-7%20-7%20-3%207%20-3z%22%20fill%3D%22%23e0156b%22/%3E%0A%3Ccircle%20cx%3D%22110%22%20cy%3D%22200%22%20r%3D%226%22%20fill%3D%22%23ffd60a%22%20stroke%3D%22%23141210%22%20stroke-width%3D%222%22/%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%2220%22%20r%3D%224%22%20fill%3D%22%23eb3b5a%22/%3E%0A%3C/g%3E%3C/svg%3E")}}
+:root[data-theme=dark]{--pat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22220%22%20height%3D%22220%22%20viewBox%3D%220%200%20220%20220%22%3E%3Cg%20opacity%3D%220.16%22%3E%0A%3Cg%20transform%3D%22rotate%28-18%2050%2055%29%22%3E%3Cpath%20d%3D%22M30%2040%20L50%2025%20L70%2040%20V85%20H30%20Z%22%20fill%3D%22%23ffd60a%22%20stroke%3D%22%23141210%22%20stroke-width%3D%223%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2238%22%20r%3D%224%22%20fill%3D%22%23141210%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22rotate%2822%20165%20150%29%22%3E%3Cpath%20d%3D%22M148%20130%20L165%20118%20L182%20130%20V170%20H148%20Z%22%20fill%3D%22%23e0156b%22%20stroke%3D%22%23141210%22%20stroke-width%3D%223%22/%3E%3Ccircle%20cx%3D%22165%22%20cy%3D%22128%22%20r%3D%223.5%22%20fill%3D%22%23141210%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22rotate%2810%20170%2045%29%22%3E%3Cpath%20d%3D%22M158%2032%20L170%2024%20L182%2032%20V62%20H158%20Z%22%20fill%3D%22%232f80ed%22%20stroke%3D%22%23141210%22%20stroke-width%3D%222.5%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22rotate%28-8%2055%20170%29%22%3E%3Cpath%20d%3D%22M43%20158%20L55%20150%20L67%20158%20V188%20H43%20Z%22%20fill%3D%22%2316a37a%22%20stroke%3D%22%23141210%22%20stroke-width%3D%222.5%22/%3E%3C/g%3E%0A%3Cpath%20d%3D%22M110%2095%20l4%2010%2010%204%20-10%204%20-4%2010%20-4%20-10%20-10%20-4%2010%20-4z%22%20fill%3D%22%239b51e0%22/%3E%0A%3Cpath%20d%3D%22M200%2095%20l3%207%207%203%20-7%203%20-3%207%20-3%20-7%20-7%20-3%207%20-3z%22%20fill%3D%22%23f2a20c%22/%3E%0A%3Cpath%20d%3D%22M15%20120%20l3%207%207%203%20-7%203%20-3%207%20-3%20-7%20-7%20-3%207%20-3z%22%20fill%3D%22%23e0156b%22/%3E%0A%3Ccircle%20cx%3D%22110%22%20cy%3D%22200%22%20r%3D%226%22%20fill%3D%22%23ffd60a%22%20stroke%3D%22%23141210%22%20stroke-width%3D%222%22/%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%2220%22%20r%3D%224%22%20fill%3D%22%23eb3b5a%22/%3E%0A%3C/g%3E%3C/svg%3E")}
+@keyframes drift{from{background-position:0 0}to{background-position:220px 440px}}
+@media(prefers-reduced-motion:reduce){body{animation:none}}
+
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="#top">Rot Bargain Bin</a>
+  <div class="links"><a href="#featured">Featured</a><a href="#shop">Shop</a><a href="#accounts">Accounts</a><a href="#how">How it works</a><a href="#faq">FAQ</a></div>
+  <button class="cartbtn" id="openCart" aria-label="Open cart">Cart · <span id="cartCount">0</span></button>
+</div></nav>
+
+<header class="hero band" id="top"><div class="wrap">
+  <div>
+    <h1>Good brainrots. Cheap.</h1>
+    <p>Grab a brainrot for your base without the grind. Pick what you want, check out, and we deliver it in-game during delivery hours: <strong class="dh"></strong>.</p>
+    <a class="cta" href="#shop">Shop the bin</a>
+  </div>
+  <div class="fig" aria-hidden="true"><svg id="tags"></svg></div>
+</div></header>
+
+<main>
+<section class="feat band" id="featured"><div class="wrap">
+  <div>
+    <span class="eyebrow">Featured · only 1</span>
+    <h2>Popcuru and Fizzuru</h2>
+    <div class="inc">3.3B/s</div>
+    <p style="max-width:48ch">A Secret duo with stacked boosts, earning about 19× the base 170M/s. One copy only, straight from our own base. Once it's gone, it's gone.</p>
+  </div>
+  <div class="ftag">
+    <img class="featimg" id="featImg" alt="Popcuru and Fizzuru" onerror="this.remove()">
+    <span style="font-weight:700">Secret · 1 in stock</span>
+    <div class="pbig" id="featPrice"></div>
+    <button class="add" id="featAdd">Add to cart</button>
+  </div>
+</div></section>
+
+<section class="band" id="shop"><div class="wrap">
+  <h2>The bin</h2>
+  <div class="filters" id="filters"></div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search brainrots" aria-label="Search brainrots">
+    <select id="sort" aria-label="Sort">
+      <option value="price-asc">Price: low to high</option>
+      <option value="price-desc">Price: high to low</option>
+      <option value="income">Best income per second</option>
+      <option value="name">Name A–Z</option>
+    </select>
+  </div>
+  <div class="grid" id="grid" style="margin-top:20px"></div>
+  <p class="sample">Sample listings and prices. Change them in the PRODUCTS list in the page's script.</p>
+</div></section>
+
+<section class="band" id="accounts" style="padding-top:0"><div class="wrap">
+  <h2>Accounts</h2>
+  <p class="meta" style="margin:8px 0 0">One of each. After payment we hand over the login in your Discord ticket and help you switch the password and email to yours, so the account is fully yours.</p>
+  <div class="accs" id="accs"></div>
+</div></section>
+
+<section class="checkout band" id="checkout"><div class="wrap">
+  <div>
+    <h2>Check out</h2>
+    <p class="note" style="margin:12px 0 20px">Tell us where to deliver. Once your order is placed, pay with one of the links shown and we'll add you in-game to hand it over.</p>
+    <form id="orderForm" novalidate>
+      <label>Roblox username<input id="fUser" required autocomplete="off" placeholder="e.g. BaseBuilder99"></label>
+      <label>Discord username (so we can message you)<input id="fDiscord" required autocomplete="off"></label>
+      <label>Payment method<select id="fPay"></select></label>
+      <label>Notes (optional)<textarea id="fNotes" rows="3" placeholder="Best time to meet in-game, mutations you want, etc."></textarea></label>
+      <p class="note" id="formMsg" role="status"></p>
+      <button class="pay" type="submit">Place order</button>
+    </form>
+  </div>
+  <div>
+    <div class="receipt" id="receipt" aria-live="polite">
+      <h3 style="font-size:24px">Order placed</h3>
+      <p>Your order code is <strong id="rCode"></strong>. Pay below and include the code in the payment note.</p>
+      <div class="paylinks" id="rLinks"></div>
+      <pre id="rText"></pre>
+      <button class="copy" id="copyOrder">Copy order details</button>
+      <p class="note" id="copyMsg" role="status"></p>
+      <h3 style="font-size:20px;margin-top:18px">Next: chat with us to get your brainrot</h3>
+      <a class="chatbig" id="rChat" href="#" target="_blank" rel="noopener">Open the shop chat on Discord</a>
+      <p class="note"><strong>Only click Confirm in the chat after the brainrot is in your base.</strong> Then you can rate us.</p>
+      <p class="note">Join the server, open a ticket and paste your order details. We'll meet you in-game there. Or message <strong id="rDiscord"></strong> directly.</p>
+    </div>
+    <div id="sideCart"></div>
+  </div>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+  <h2>How it works</h2>
+  <div class="steps">
+    <div class="step"><h3>1. Pick your brainrots</h3><p>Add them to your cart. Prices are in US dollars.</p></div>
+    <div class="step"><h3>2. Place your order</h3><p>Give us your Roblox and Discord usernames. You'll get an order code.</p></div>
+    <div class="step"><h3>3. Pay</h3><p>Use the payment link and put your order code in the note so we can match it.</p></div>
+    <div class="step"><h3>4. Chat and get delivered</h3><p>Open the shop chat on Discord with your order code. Order any time; we hand over brainrots during delivery hours (<span class="dh"></span>).</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="faq" style="padding-top:0"><div class="wrap">
+  <h2 style="margin-bottom:12px">FAQ</h2>
+  <details><summary>How fast is delivery?</summary><p>You can order and pay any time. We deliver during delivery hours (<span class="dh"></span>), in the order payments came in. If you order while we're offline, our Discord bot will put you in the queue and we'll get to you when we're back.</p></details>
+  <details><summary>Is there a minimum order?</summary><p>Yes, orders need to total at least <span id="faqMin"></span>, which keeps payment fees from eating the sale.</p></details>
+  <details><summary>What if you're out of stock?</summary><p>Sold-out items can't be added to the cart. If something sells out after you pay, we'll refund you in full.</p></details>
+  <details><summary>Can I get a refund?</summary><p>Yes, if we can't deliver. Once a brainrot has been handed over in-game, the sale is final.</p></details>
+  <details><summary>Is this run by Roblox?</summary><p>No. This is an independent shop with no connection to Roblox or the game's developers.</p></details>
+</div></section>
+</main>
+
+<footer class="site band"><div class="wrap">
+  <span>Rot Bargain Bin · independent, not affiliated with Roblox Corporation or any game developer.</span>
+  <span>Questions? Discord: <strong id="footDiscord"></strong></span>
+</div></footer>
+
+<a class="chatfab" id="chatFab" href="#" target="_blank" rel="noopener">Chat with us</a>
+<div class="shade" id="shade"></div>
+<aside class="drawer" id="drawer" aria-label="Cart">
+  <header><h3 style="font-size:22px">Your cart</h3><button class="x" id="closeCart" aria-label="Close cart">✕</button></header>
+  <div class="lines" id="lines"></div>
+  <footer><div class="total"><span>Total</span><span id="total">$0.00</span></div><p class="meta" id="minNote" style="margin:-4px 0 10px"></p><button class="big" id="goCheckout">Check out</button></footer>
+</aside>
+
+<script>
+{
+/* ===== Edit these to set up your shop ===== */
+const CONFIG={
+  discord:'yourname',          /* your Discord username */
+  deliveryHours:'4–9pm Atlantic time, every day', /* when you hand over orders */
+  formspree:'',                /* paste your Formspree link here, e.g. 'https://formspree.io/f/abc123', to get an email for every order */
+  minOrder:0.75,               /* smallest order total allowed, in dollars */
+  discordInvite:'https://discord.gg/yourcode', /* invite link to your shop's Discord server */
+  payLinks:[                    /* paste your own payment links here */
+    {name:'PayPal',url:'https://paypal.me/yourname'},
+    {name:'Cash App',url:'https://cash.app/$yourname'}
+  ]
+};
+const RARITIES=[
+  {id:'Common',c:'#7a8794'},{id:'Rare',c:'#2f80ed'},{id:'Epic',c:'#9b51e0'},{id:'Legendary',c:'#f2a20c'},
+  {id:'Mythic',c:'#eb3b5a'},{id:'Brainrot God',c:'#16a37a'},{id:'Secret',c:'#222222'}
+];
+/* name, rarity, income per second (in-game), price USD, old price or 0, max per order (use 1 for one-of-a-kind items) */
+const PRODUCTS=[
+  ['Noobini Pizzanini','Common',1,0.01,0,10],
+  ['Trippi Troppi','Rare',15,0.25,0,10],
+  ['Cappuccino Assassino','Epic',75,0.35,0,10],
+  ['Brr Brr Patapim','Epic',100,0.35,0,10],
+  ['Bananita Dolphinita','Epic',75,0.35,0,10],
+  ['Burbaloni Loliloli','Legendary',200,0.50,0,10],
+  ['Chimpanzini Bananini','Legendary',300,0.50,0,10],
+  ['Ballerina Cappuccina','Legendary',500,0.50,0,10],
+  ['Frigo Camelo','Mythic',1900,0.75,0,10],
+  ['Bombardiro Crocodilo','Mythic',2500,0.75,0,10],
+  ['Orangutini Ananassini','Mythic',1700,0.75,0,10],
+  ['Cocofanto Elefanto','Brainrot God',10000,1.00,0,10],
+  ['Tralalero Tralala','Brainrot God',50000,1.00,0,10],
+  ['Odin Din Din Dun','Brainrot God',75000,1.00,0,10],
+  ['La Vacca Saturno Saturnita','Secret',250000,1.00,0,10],
+  ['Los Tralaleritos','Secret',500000,1.00,0,10],
+  ['Graipuss Medussi','Secret',1000000,1.00,0,10],
+  ['Popcuru and Fizzuru','Secret',3300000000,9.99,0,1]   /* featured: your 3.3B/s one */
+].map(([name,rarity,inc,price,was,stock],i)=>({id:'p'+i,name,rarity,inc,price,was,stock}));
+/* Accounts for sale. Set price to a number (e.g. 4.99) to let buyers add it to the cart; leave null to show "Ask on Discord". */
+const ACCOUNTS=[
+  {name:'Steal a Egg account',details:['6.4 trillion speed','154 quadrillion money','Egg earning 594.4B per second','Egg earning 285B per second','Egg earning 180B per second','Lots more on the account, so ask on Discord for the full list','Login and email handed over in your Discord ticket after payment'],price:10.00}
+];
+/* ========================================== */
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+n.toFixed(2);
+const fmtInc=n=>n>=1e9?(n/1e9)+'B':n>=1e6?(n/1e6)+'M':n>=1e3?(n/1e3)+'K':String(n);
+const colorOf=r=>(RARITIES.find(x=>x.id===r)||{c:'#888'}).c;
+const slug=n=>n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const imgOf=n=>'img/'+slug(n)+'.png';
+const initials=n=>n.split(' ').slice(0,2).map(w=>w[0]).join('');
+
+let cart={};let filter='All';
+try{cart=JSON.parse(localStorage.getItem('rbb-cart')||'{}')}catch(e){cart={}}
+const save=()=>{try{localStorage.setItem('rbb-cart',JSON.stringify(cart))}catch(e){}};
+
+/* hero tags */
+const svg=$('#tags');
+const drawTags=()=>{
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const n=W<420?4:6,gap=W/(n+1),tw=Math.min(84,gap*0.9),th=tw*1.5;
+  let out=`<line x1="0" y1="18" x2="${W}" y2="18" stroke="#141210" stroke-width="4"/>`;
+  for(let i=0;i<n;i++){
+    const x=gap*(i+1)-tw/2,y=40+(i%2)*30,c=RARITIES[i%RARITIES.length].c;
+    out+=`<g class="tag" style="animation-delay:${-i*0.5}s"><line x1="${x+tw/2}" y1="18" x2="${x+tw/2}" y2="${y+10}" stroke="#141210" stroke-width="2"/>
+    <path d="M${x} ${y+tw*0.35} L${x+tw/2} ${y} L${x+tw} ${y+tw*0.35} V${y+th} H${x} Z" fill="${c}" stroke="#141210" stroke-width="3"/>
+    <circle cx="${x+tw/2}" cy="${y+tw*0.28}" r="${tw*0.08}" fill="#ffd60a" stroke="#141210" stroke-width="2"/>
+    <rect x="${x+6}" y="${y+th-10}" width="${tw-12}" height="5" fill="rgba(0,0,0,.25)"/></g>`;
+  }
+  const bw=Math.min(W*0.62,330),bh=bw*0.52,bx=(W-bw)/2,by=H-bh-14;
+  out+=`<g transform="rotate(-4 ${W/2} ${by+bh/2})"><rect x="${bx+8}" y="${by+8}" width="${bw}" height="${bh}" rx="18" fill="#141210"/>
+  <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="18" fill="#e0156b" stroke="#141210" stroke-width="4"/>
+  <text x="${W/2}" y="${by+bh*0.42}" text-anchor="middle" font-family="Rubik" font-weight="800" font-size="${bh*0.2}" fill="#fff">brainrots from</text>
+  <text x="${W/2}" y="${by+bh*0.82}" text-anchor="middle" font-family="Bungee" font-size="${bh*0.38}" fill="#ffd60a">$0.01</text></g>`;
+  svg.innerHTML=out;
+};
+const ro=new ResizeObserver(drawTags);ro.observe(svg);
+
+/* filters */
+const cats=['All',...RARITIES.map(r=>r.id)];
+const renderFilters=()=>{$('#filters').innerHTML=cats.map(c=>`<button class="chip" data-f="${esc(c)}" aria-pressed="${c===filter}">${esc(c)}</button>`).join('')};
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filter=b.dataset.f;renderFilters();renderGrid()});
+
+/* grid */
+const renderGrid=()=>{
+  const q=$('#q').value.trim().toLowerCase(),s=$('#sort').value;
+  let list=PRODUCTS.filter(p=>!p.hidden&&(filter==='All'||p.rarity===filter)&&p.name.toLowerCase().includes(q));
+  const by={'price-asc':(a,b)=>a.price-b.price,'price-desc':(a,b)=>b.price-a.price,income:(a,b)=>b.inc-a.inc,name:(a,b)=>a.name.localeCompare(b.name)}[s];
+  list.sort(by);
+  $('#grid').innerHTML=list.length?list.map(p=>{
+    const inCart=cart[p.id]||0,left=p.stock-inCart;
+    return `<article class="item"><div class="swatch" style="background:${colorOf(p.rarity)}"><span class="rar">${esc(p.rarity)}</span><b>${esc(initials(p.name))}</b><img src="${imgOf(p.name)}" alt="${esc(p.name)}" loading="lazy" onerror="this.remove()"></div>
+    <div class="body"><h3>${esc(p.name)}</h3><div class="meta">${fmtInc(p.inc)}/s income · ${p.stock===1?'Only 1':p.stock?'Available':'Sold out'}</div>
+    <div class="row"><div><div class="price">${money(p.price)}</div>${p.was?`<div class="was">${money(p.was)}</div>`:''}</div>
+    <button class="add" data-add="${p.id}" ${left>0?'':'disabled'}>${p.stock?(left>0?'Add':'Max'):'Sold out'}</button></div></div></article>`}).join('')
+    :`<div class="empty">No brainrots match that. Try another rarity or search.</div>`;
+};
+$('#q').addEventListener('input',renderGrid);$('#sort').addEventListener('change',renderGrid);
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;change(b.dataset.add,1);openCart(true)});
+
+/* cart */
+const prod=id=>PRODUCTS.find(p=>p.id===id);
+const items=()=>Object.entries(cart).map(([id,q])=>({p:prod(id),q})).filter(x=>x.p&&x.q>0);
+const sum=()=>items().reduce((t,x)=>t+x.p.price*x.q,0);
+const change=(id,d)=>{const p=prod(id);if(!p)return;const n=Math.max(0,Math.min(p.stock,(cart[id]||0)+d));if(n)cart[id]=n;else delete cart[id];save();renderAll()};
+const renderCart=()=>{
+  const it=items();
+  $('#cartCount').textContent=it.reduce((t,x)=>t+x.q,0);
+  $('#lines').innerHTML=it.length?it.map(({p,q})=>`<div class="line"><div><strong>${esc(p.name)}</strong><div class="meta">${money(p.price)} each</div></div>
+  <div class="qty"><button data-d="-1" data-id="${p.id}" aria-label="One fewer">−</button><span>${q}</span><button data-d="1" data-id="${p.id}" aria-label="One more">+</button></div>
+  <strong style="white-space:nowrap">${money(p.price*q)}</strong></div>`).join(''):`<p class="meta">Your cart is empty.</p>`;
+  $('#total').textContent=money(sum());
+  const short=CONFIG.minOrder-sum();$('#minNote').textContent=it.length&&short>0.0001?`Minimum order is ${money(CONFIG.minOrder)}. Add ${money(short)} more to check out.`:`Minimum order: ${money(CONFIG.minOrder)}`;
+  $('#sideCart').innerHTML=it.length?`<h3 style="font-size:22px;margin-bottom:10px">In your cart</h3>${it.map(({p,q})=>`<p style="display:flex;justify-content:space-between;gap:10px;margin:6px 0"><span>${q} × ${esc(p.name)}</span><span style="white-space:nowrap">${money(p.price*q)}</span></p>`).join('')}<p style="display:flex;justify-content:space-between;font-weight:800;border-top:2px solid #555;padding-top:8px"><span>Total</span><span>${money(sum())}</span></p>`:`<p class="note">Your cart is empty. <a href="#shop" style="color:#ffd60a">Go pick some brainrots.</a></p>`;
+};
+$('#lines').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)change(b.dataset.id,+b.dataset.d)});
+const openCart=o=>{$('#drawer').classList.toggle('open',o);$('#shade').classList.toggle('open',o)};
+$('#openCart').addEventListener('click',()=>openCart(true));
+$('#closeCart').addEventListener('click',()=>openCart(false));
+$('#shade').addEventListener('click',()=>openCart(false));
+$('#goCheckout').addEventListener('click',()=>{openCart(false);$('#checkout').scrollIntoView({behavior:'smooth'})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')openCart(false)});
+
+/* checkout */
+$('#fPay').innerHTML=CONFIG.payLinks.map((l,i)=>`<option value="${i}">${esc(l.name)}</option>`).join('');
+document.querySelectorAll('.dh').forEach(e=>e.textContent=CONFIG.deliveryHours);$('#footDiscord').textContent=CONFIG.discord;$('#faqMin').textContent=money(CONFIG.minOrder);
+const inv=/^https:\/\//.test(CONFIG.discordInvite)?CONFIG.discordInvite:'#';$('#chatFab').href=inv;$('#rChat').href=inv;$('#rDiscord').textContent=CONFIG.discord;
+let orderText='';
+$('#orderForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const user=$('#fUser').value.trim(),dc=$('#fDiscord').value.trim(),msg=$('#formMsg');
+  if(!items().length){msg.textContent='Add at least one brainrot to your cart first.';return}
+  if(sum()<CONFIG.minOrder-0.0001){msg.textContent=`Minimum order is ${money(CONFIG.minOrder)}. Add a little more to your cart.`;return}
+  if(!user||!dc){msg.textContent='Fill in your Roblox and Discord usernames.';return}
+  msg.textContent='';
+  const code='RBB-'+Date.now().toString(36).toUpperCase().slice(-6);
+  const pay=CONFIG.payLinks[+$('#fPay').value];
+  orderText=`Order ${code}\nRoblox: ${user}\nDiscord: ${dc}\nPayment: ${pay.name}\n\n`+items().map(({p,q})=>`${q} x ${p.name} — ${money(p.price*q)}`).join('\n')+`\n\nTotal: ${money(sum())}`+($('#fNotes').value.trim()?`\nNotes: ${$('#fNotes').value.trim()}`:'');
+  $('#rCode').textContent=code;$('#rText').textContent=orderText;
+  $('#rLinks').innerHTML=`<a href="${esc(pay.url)}" target="_blank" rel="noopener">Pay ${money(sum())} with ${esc(pay.name)}</a>`;
+  if(/^https:\/\/formspree\.io\/f\/[A-Za-z0-9]+$/.test(CONFIG.formspree)){
+    fetch(CONFIG.formspree,{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/json'},
+      body:JSON.stringify({_subject:`New brainrot order ${code} — ${money(sum())}`,order:code,roblox:user,discord:dc,payment:pay.name,total:money(sum()),details:orderText})
+    }).catch(()=>{});
+  }
+  $('#receipt').classList.add('show');$('#receipt').scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+$('#copyOrder').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(orderText);$('#copyMsg').textContent='Copied.'}
+  catch(e){$('#copyMsg').textContent='Copy was blocked. Select the text above and copy it manually.'}
+});
+
+/* featured */
+const FEAT='Popcuru and Fizzuru';
+const fi=$('#featImg');if(fi)fi.src=imgOf(FEAT);
+const renderFeat=()=>{const p=PRODUCTS.find(x=>x.name===FEAT);if(!p)return;const left=p.stock-(cart[p.id]||0);
+  $('#featPrice').textContent=money(p.price);const b=$('#featAdd');b.disabled=left<=0;b.textContent=p.stock?(left>0?'Add to cart':'In your cart'):'Sold';};
+$('#featAdd').addEventListener('click',()=>{const p=PRODUCTS.find(x=>x.name===FEAT);if(p){change(p.id,1);openCart(true)}});
+
+/* accounts */
+ACCOUNTS.forEach((a,i)=>{if(typeof a.price==='number'){const id='acc'+i;a.id=id;PRODUCTS.push({id,name:a.name,rarity:'Account',inc:0,price:a.price,was:0,stock:1,hidden:true})}});
+const renderAccs=()=>{$('#accs').innerHTML=ACCOUNTS.map(a=>{const inCart=a.id&&cart[a.id];
+  return `<article class="acc"><span class="meta" style="font-weight:700">Account · only 1</span><h3>${esc(a.name)}</h3><ul>${a.details.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>
+  ${a.id?`<div class="row"><div class="price">${money(a.price)}</div><button class="add" data-add="${a.id}" ${inCart?'disabled':''}>${inCart?'In your cart':'Add'}</button></div>`
+  :`<a class="ask" href="${esc(inv)}" target="_blank" rel="noopener">Ask on Discord</a>`}</article>`}).join('')};
+$('#accs').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;change(b.dataset.add,1);openCart(true)});
+
+const renderAll=()=>{renderGrid();renderCart();renderFeat();renderAccs()};
+renderFilters();renderAll();
+}
+</script>
+</body>
+</html>

@@ -108,6 +108,8 @@ footer.site .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-bet
 .acc{background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:20px;display:grid;gap:10px;align-content:start}
 .acc h3{font-family:Rubik,sans-serif;font-weight:800;font-size:20px}
 .acc ul{margin:0;padding-left:20px}
+.acc .more{border:0;padding:0}.acc .more summary{font-weight:700;color:var(--hot);min-height:44px;display:flex;align-items:center}
+.acc .more[open] summary{margin-bottom:4px}
 .acc .ask{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;background:#5865f2;color:#fff;font-weight:800;text-decoration:none;padding:0 16px}
 @media(max-width:760px){.feat .wrap{grid-template-columns:minmax(0,1fr)}}
 .chatfab{position:fixed;right:16px;bottom:16px;z-index:25;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 20px;border-radius:999px;background:#5865f2;color:#fff;font-weight:800;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
@@ -404,8 +406,16 @@ $('#featAdd').addEventListener('click',()=>{const p=PRODUCTS.find(x=>x.name===FE
 
 /* accounts */
 ACCOUNTS.forEach((a,i)=>{if(typeof a.price==='number'){const id='acc'+i;a.id=id;PRODUCTS.push({id,name:a.name,rarity:'Account',inc:0,price:a.price,was:0,stock:1,hidden:true})}});
+const accList=ds=>{
+  const eggs=ds.filter(d=>/per second/i.test(d)),other=ds.filter(d=>!/per second/i.test(d));
+  const top=other.slice(0,2),rest=other.slice(2),li=d=>`<li>${esc(d)}</li>`;
+  const extra=eggs.slice(5);
+  return `<ul>${top.map(li).join('')}${eggs.slice(0,5).map(li).join('')}</ul>`+
+    (extra.length?`<details class="more"><summary>Show all ${eggs.length} eggs</summary><ul>${extra.map(li).join('')}</ul></details>`:'')+
+    `<ul>${rest.map(li).join('')}</ul>`;
+};
 const renderAccs=()=>{$('#accs').innerHTML=ACCOUNTS.map(a=>{const inCart=a.id&&cart[a.id];
-  return `<article class="acc"><span class="meta" style="font-weight:700">Account · only 1</span><h3>${esc(a.name)}</h3><ul>${a.details.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>
+  return `<article class="acc"><span class="meta" style="font-weight:700">Account · only 1</span><h3>${esc(a.name)}</h3>${accList(a.details)}
   ${a.id?`<div class="row"><div class="price">${money(a.price)}</div><button class="add" data-add="${a.id}" ${inCart?'disabled':''}>${inCart?'In your cart':'Add'}</button></div>`
   :`<a class="ask" href="${esc(inv)}" target="_blank" rel="noopener">Ask on Discord</a>`}</article>`}).join('')};
 $('#accs').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;change(b.dataset.add,1);openCart(true)});
